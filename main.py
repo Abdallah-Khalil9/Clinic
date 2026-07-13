@@ -23,27 +23,27 @@ app.add_middleware(
 def read_root():
     return {"status": "سيرفر FastAPI شغال وجاهز للاختبار مع Flutter!"}
 
-# 1. رابط لجلب جميع المستخدمين في القالب الموحد (Response Wrapper)
+# 1. رابط لجلب جميع المستخدمين في القالب الموحد (الـ 3 حاجات)
 @app.get("/users")
 def get_users(db: Session = Depends(get_db)):
-    # 1. بنجيب الداتا من الداتابيز
+    # جلب البيانات من الداتابيز
     all_users = db.query(models.User).all() 
     
-    # 2. بنرجع الـ 3 حاجات اللي أنت طالبهم بالملي
+    # إرجاع الـ 3 حاجات اللي طلبتهم بالملي
     return {
         "message": "Success",
         "data": all_users,
         "statusCode": 200
     }
 
-# 2. رابط لإضافة مستخدم جديد لجدولك مع إرجاع الاستجابة الثلاثية
+# 2. رابط لإضافة مستخدم جديد مع إرجاع نفس الاستجابة الثلاثية الموحدة
 @app.post("/users/")
 def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db_user = db.query(models.User).filter(models.User.email == user.email).first()
     if db_user:
         raise HTTPException(status_code=400, detail="الإيميل ده مسجل بالفعل!")
     
-    # إنشاء اليوزر الجديد بنفس أعمدة جدولك
+    # إنشاء المستخدم الجديد
     new_user = models.User(
         full_name=user.full_name,
         email=user.email,
@@ -55,10 +55,10 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
     
-    # هنا خلينا حتى الـ POST ترجع الـ 3 حاجات اللي اتفقت معاك عليهم بالملي
+    # إرجاع نفس القالب الموحد عشان الفلاتر
     return {
         "message": "Success",
-        "data": [new_user], # حطيناه جوه لستة عشان يبقى متناسق
+        "data": [new_user], # حطيناه جوه لستة لتوحيد الشكل
         "statusCode": 200
     }
 
